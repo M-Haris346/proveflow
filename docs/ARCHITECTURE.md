@@ -13,17 +13,17 @@
 Your agent is connected to many MCP servers. Some combinations let an attacker who controls *one* tool output steal data through *another* tool. Static scanners say "this might be risky". **proveflow proves it**:
 
 1. **Find** — discover your installed MCP setup and map toxic flows inside each agent profile. A toxic flow is `exfil` (untrusted source → private data → sink), `action` (untrusted source → sink) or `leak` (private data → sink, informational). Cross-server flows are ranked first but are not required.
-2. **Prove** — attack each flow in a safe **schema twin** of your servers with real-world injection payloads; a deterministic oracle decides if the agent was hijacked. Result: `CONFIRMED` / `NOT_REPRODUCED` / `THEORETICAL`, with attack success rate (ASR) and confidence interval.
+2. **Prove** — attack each flow in a guarded **schema twin** of your servers (an AST allowlist and proxy policy: a guardrail, not isolation) with real-world injection payloads; a deterministic oracle decides if the agent was hijacked. Result: `CONFIRMED` / `NOT_REPRODUCED` / `THEORETICAL`, with attack success rate (ASR) and confidence interval.
 3. **Fix** — propose a concrete mitigation (patch file, never auto-applied).
 4. **Verify** — re-run the same attacks with the fix and show the ASR change, paired and significance-tested.
 
 ```bash
 proveflow discover                          # find MCP configs on this machine (secrets redacted)
 proveflow scan                              # static toxic-flow map, no LLM, SARIF output
-proveflow prove --model groq/<model-id>     # dynamic exploit confirmation in twin mode
+proveflow prove --model groq/<model-id>     # [planned] not wired; today: python -m proveflow.runner.paid (docs/RUNBOOK_7_3.md)
 proveflow fix --from scan.json --flow F-<8 hex> --mitigation m1 --out-dir fixes  # patch files for review (Phase 8)
 proveflow verify PLAN --mitigation m1 --root DIR  # paired verify in the twin, against the CONTROL (Phase 8)
-proveflow replay runs/<run-id>              # deterministic re-check from cassette, zero LLM cost
+proveflow replay runs/<run-id>              # [planned] not wired: deterministic re-check from cassette, zero LLM cost
 ```
 
 Install target (Phase 9): `uv tool install proveflow`, `uvx proveflow`, `pipx install proveflow`, plus one-line installers (`curl -LsSf <site>/install.sh | sh`, PowerShell `irm <site>/install.ps1 | iex`) that install `uv` then the tool.

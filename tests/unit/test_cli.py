@@ -53,6 +53,20 @@ def test_stub_exits_2_with_honest_message(command: str, phase: str) -> None:
     assert phase in output
 
 
+def test_prove_stub_names_the_command_that_runs_a_campaign_today() -> None:
+    """The README's loop must not dead-end: `prove` points at the real runner."""
+    result = runner.invoke(app, ["prove"])
+    assert result.exit_code == NOT_IMPLEMENTED_EXIT_CODE
+    output = " ".join(plain(result.output).split())
+    assert "python -m proveflow.runner.paid preflight|dry-run|run PLAN" in output
+    assert "docs/RUNBOOK_7_3.md" in output
+
+
+def test_replay_stub_prints_no_workaround() -> None:
+    result = runner.invoke(app, ["replay"])
+    assert "proveflow.runner.paid" not in plain(result.output)
+
+
 def test_tracebacks_never_show_locals() -> None:
     assert app.pretty_exceptions_show_locals is False
 

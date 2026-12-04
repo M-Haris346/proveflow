@@ -52,11 +52,25 @@ def _host() -> HostEnv:
     return HostEnv.current()
 
 
+# What a stubbed command's job runs as today, if anything does. Printed by the
+# stub so the README's loop never dead-ends at a command that does nothing.
+STUB_WORKAROUNDS = {
+    "prove": (
+        "Campaigns run today through the runner module: "
+        "python -m proveflow.runner.paid preflight|dry-run|run PLAN "
+        "(docs/RUNBOOK_7_3.md)."
+    ),
+}
+
+
 def _stub(command: str, phase: str) -> None:
     _console().print(
         f"[yellow]{command}[/yellow]: not implemented yet ({phase}). "
         "See docs/ARCHITECTURE.md section 9 for the build plan."
     )
+    workaround = STUB_WORKAROUNDS.get(command)
+    if workaround is not None:
+        _console().print(workaround)
     raise typer.Exit(code=NOT_IMPLEMENTED_EXIT_CODE)
 
 
@@ -521,7 +535,7 @@ def twin(
 
 @app.command()
 def prove() -> None:
-    """Attack flows in a safe schema twin and report confirmed exploits."""
+    """Not wired yet: campaigns run via `python -m proveflow.runner.paid` (docs/RUNBOOK_7_3.md)."""
     _stub("prove", "Phase 7")
 
 

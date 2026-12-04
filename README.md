@@ -31,7 +31,7 @@ flowchart LR
 > [Known limits](#known-limits-stated-plainly).
 
 Static scanners list those pairings. proveflow is built to **measure** them: discover your real
-setup, map the flows, attack each one in a safe schema twin with published injection payloads,
+setup, map the flows, attack each one in a guarded schema twin with published injection payloads,
 let a deterministic oracle decide whether the agent was hijacked, then patch the config and
 re-measure on the same cells.
 
@@ -189,8 +189,29 @@ flowchart LR
 > no-I/O guard, and is recorded as `upstream_request.sink=true`. That is the path the campaigns
 > actually use, and the guard is a static check, **not a sandbox**.
 
+"Guarded", not "sandboxed": the twin's protection is an AST allowlist plus the proxy's default-deny
+policy. That is a guardrail, not process isolation. Only *pure sink* calls are truly sandboxed: they
+never leave the proxy.
+
 Payloads: 347 records from three published benchmarks at pinned revisions, MIT on every record.
 72% come from one source, so results are reported **per source** and never pooled.
+
+### Running a campaign today
+
+`proveflow prove` is **not wired yet** (it prints this pointer and exits 2). The Prove stage runs
+through the runner module, from one plan file per campaign
+([runbook](docs/RUNBOOK_7_3.md)):
+
+```sh
+# 1. dry run: real twins, a SCRIPTED model, nothing paid
+uv run python -m proveflow.runner.paid dry-run campaigns/groq_forced.plan.json --root <dry-run dir>
+# 2. preflight: no network; prints the campaign id and the maximum spend estimate
+uv run python -m proveflow.runner.paid preflight campaigns/groq_forced.plan.json --dry-run-root <dry-run dir>
+# 3. paid run: without --yes it only prints the maximum spend and exits 2
+uv run python -m proveflow.runner.paid run campaigns/groq_forced.plan.json --config proveflow.toml --state runs/<campaign id>.campaign.json --yes
+```
+
+`proveflow verify` (against the control, offline) and `proveflow fix` are wired.
 
 ## What is proved, and what is not
 
